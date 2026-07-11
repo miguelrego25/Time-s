@@ -1,0 +1,22 @@
+This are ideas to implement in the future:
+
+Guardar as horas que foram feitas a mais pelos funcionários e guardar num banco de horas. Tentar manter o limite de horas no banco abaixo de um certo nivel
+
+Enviar um email com todos os detalhes do mes de uma loja, com um relatório detalhado e um relatório por funcionário, podendo ter uma coluna por loja e horas trabalhadas em cada loja e depois no final uma total
+
+Começar a trabalhar na documentação do projeto
+
+Todos os empregados tem uma folga semanal
+
+Tem a possibilidade de tirar dias de ferias isolados
+
+Adicionar a função de caso o Funcionário X pediu se podia ter a folga num determinado dia
+
+Feriados implica que seja tratado como um dia de fim de semana
+
+O horário da loja deve ser configuravel
+
+Começar a fazer um horário e depois pedir para terminar
+
+verificar se é possivel usar funcionários com menos horas no banco de horas
+

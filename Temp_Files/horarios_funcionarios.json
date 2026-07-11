@@ -1,0 +1,1325 @@
+{
+    "Vânia": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "5:30h - 11:30h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "3ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "4ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "5ª",
+            "horario": "7h - 14:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "6ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Sáb",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Dom",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "3ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "4ª",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "11",
+            "dia_semana": "5ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "12",
+            "dia_semana": "6ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "13",
+            "dia_semana": "Sáb",
+            "horario": "8h - 11:30h / 15h - 20:30h"
+        },
+        {
+            "dia_mes": "14",
+            "dia_semana": "Dom",
+            "horario": "9h - 20h"
+        },
+        {
+            "dia_mes": "15",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "16",
+            "dia_semana": "3ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "17",
+            "dia_semana": "4ª",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "18",
+            "dia_semana": "5ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "19",
+            "dia_semana": "6ª",
+            "horario": "7:30h - 12h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "20",
+            "dia_semana": "Sáb",
+            "horario": "8h - 16h"
+        },
+        {
+            "dia_mes": "21",
+            "dia_semana": "Dom",
+            "horario": "8h - 11h / 16h - 20h"
+        },
+        {
+            "dia_mes": "22",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "23",
+            "dia_semana": "3ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "24",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "25",
+            "dia_semana": "5ª",
+            "horario": "7:30h - 12h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "6ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "Sáb",
+            "horario": "5:30h - 12h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Dom",
+            "horario": "5:30h - 11:30h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "Sexta",
+            "horario": "X"
+        }
+    ],
+    "Isabel": [
+        {
+            "dia_mes": "1",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "4ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "5ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "6ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Sáb",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Dom",
+            "horario": "5:30h - 11:30h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "3ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "11",
+            "dia_semana": "5ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "12",
+            "dia_semana": "6ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "13",
+            "dia_semana": "Sáb",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "14",
+            "dia_semana": "Dom",
+            "horario": "8h - 11:30h / 15h - 20:30h"
+        },
+        {
+            "dia_mes": "15",
+            "dia_semana": "2ª",
+            "horario": "15:30h - 20h"
+        },
+        {
+            "dia_mes": "16",
+            "dia_semana": "3ª",
+            "horario": "15:30h - 20h"
+        },
+        {
+            "dia_mes": "17",
+            "dia_semana": "4ª",
+            "horario": "15:30h - 20h"
+        },
+        {
+            "dia_mes": "18",
+            "dia_semana": "5ª",
+            "horario": "15:30h - 20h"
+        },
+        {
+            "dia_mes": "19",
+            "dia_semana": "6ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "20",
+            "dia_semana": "Sáb",
+            "horario": "16h - 20:30h"
+        },
+        {
+            "dia_mes": "21",
+            "dia_semana": "Dom",
+            "horario": "9:30h - 18h"
+        },
+        {
+            "dia_mes": "22",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "23",
+            "dia_semana": "3ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "24",
+            "dia_semana": "4ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "25",
+            "dia_semana": "5ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "6ª",
+            "horario": "Loja 4"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "Sáb",
+            "horario": "14h - 20:30h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Dom",
+            "horario": "8h - 12h / 16h - 20:30h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "5:30h - 11:30h / 16h - 20:30h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "Loja 4"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "Loja 4"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "5:30h - 14:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "5:30h - 14h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "8:30h - 11h / 14:30h - 20:30h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "Loja 4"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "Loja 4"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "Sexta",
+            "horario": "Horas"
+        }
+    ],
+    "Martina": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "7:30h - 11h / 16h - 20h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "7:30h - 11h / 16h - 20h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "8h - 11h / 16h - 20:30h"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "9h - 16h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "3ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "5ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "6ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Sáb",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Dom",
+            "horario": "9:30h - 18h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "11",
+            "dia_semana": "5ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "12",
+            "dia_semana": "6ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "13",
+            "dia_semana": "Sáb",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "14",
+            "dia_semana": "Dom",
+            "horario": "5:30h - 12h"
+        },
+        {
+            "dia_mes": "15",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "16",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "17",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "18",
+            "dia_semana": "5ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "19",
+            "dia_semana": "6ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "20",
+            "dia_semana": "Sáb",
+            "horario": "14h - 20:30h"
+        },
+        {
+            "dia_mes": "21",
+            "dia_semana": "Dom",
+            "horario": "14h - 20:30h"
+        },
+        {
+            "dia_mes": "22",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "23",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "24",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "25",
+            "dia_semana": "5ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "6ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "Sáb",
+            "horario": "8h - 16h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Dom",
+            "horario": "9:30h - 18h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "9:30h - 18h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "5:30h - 13h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "8h - 11:30h / 15h - 20h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "9h - 11h / 15h - 20:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "8h - 12h / 16h - 20:30h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "5:30h - 14:30h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "5:30h - 14:30h / 16:30h - 20h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "5:30h - 14:30h / 16:30h - 20h"
+        }
+    ],
+    "Thaina": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "14h - 20:30h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "2ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "3ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "5ª",
+            "horario": "8:30h - 11:30h / 13:30h - 20h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "6ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Sáb",
+            "horario": "8h - 11:30h / 15h - 20:30h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Dom",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "2ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "3ª",
+            "horario": "7:30h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "4ª",
+            "horario": "8:30h - 11:30h / 15h - 20h"
+        },
+        {
+            "dia_mes": "11",
+            "dia_semana": "5ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "12",
+            "dia_semana": "6ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "13",
+            "dia_semana": "Sáb",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "14",
+            "dia_semana": "Dom",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "15",
+            "dia_semana": "2ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "16",
+            "dia_semana": "3ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "17",
+            "dia_semana": "4ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "18",
+            "dia_semana": "5ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "19",
+            "dia_semana": "6ª",
+            "horario": "5:30h - 13:30h"
+        },
+        {
+            "dia_mes": "20",
+            "dia_semana": "Sáb",
+            "horario": "5:30h - 12h"
+        },
+        {
+            "dia_mes": "21",
+            "dia_semana": "Dom",
+            "horario": "5:30h - 12h"
+        },
+        {
+            "dia_mes": "22",
+            "dia_semana": "2ª",
+            "horario": "7:30h - 12h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "23",
+            "dia_semana": "3ª",
+            "horario": "7:30h - 12h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "24",
+            "dia_semana": "4ª",
+            "horario": "7:30h - 12h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "25",
+            "dia_semana": "5ª",
+            "horario": "Folga Agosto"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "6ª",
+            "horario": "Folga Agosto"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "Sáb",
+            "horario": "9h - 11h / 16h - 20:30h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Dom",
+            "horario": "9h - 11h / 14h - 20:30h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "8h - 11h / 14h - 20:30h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "8h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "8h - 11:30h / 15:30h - 20h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "8h - 11:30h / 15h - 20h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "8h - 11:30h / 15h - 20h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "5:30h - 14:30h / 16:30h - 20h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "8:30h - 11h / 14:30h - 20:30h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "7h - 15h"
+        }
+    ],
+    "IZA": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "7:30h - 11h / 16h - 20h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "13:30h - 20h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "7:30h - 11h / 16h - 20h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "Horas"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "16h - 20h"
+        },
+        {
+            "dia_mes": "22",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "23",
+            "dia_semana": "3ª",
+            "horario": "Férias"
+        },
+        {
+            "dia_mes": "24",
+            "dia_semana": "4ª",
+            "horario": "Férias"
+        },
+        {
+            "dia_mes": "25",
+            "dia_semana": "5ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "6ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "Sáb",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Dom",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "13h - 20:30h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "13:30h - 20:30h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "8:30h - 12h / 14:30h - 20:30h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "9h - 11h / 14h - 20:30h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "8:30h - 11h / 14:30h - 20:30h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "9h - 12h / 15h - 19h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "8:30h - 11h / 14:30h - 20:30h"
+        }
+    ],
+    "Bea_Bia": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "2ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "3ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "4ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "5ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "6ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Sáb",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Dom",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "2ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "3ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "4ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "11",
+            "dia_semana": "5ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "12",
+            "dia_semana": "6ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "13",
+            "dia_semana": "Sáb",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "14",
+            "dia_semana": "Dom",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "15",
+            "dia_semana": "2ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "16",
+            "dia_semana": "3ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "17",
+            "dia_semana": "4ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "18",
+            "dia_semana": "5ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "19",
+            "dia_semana": "6ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "20",
+            "dia_semana": "Sáb",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "21",
+            "dia_semana": "Dom",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "7h - 16h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "10",
+            "dia_semana": "Sexta",
+            "horario": "7h - 15h"
+        }
+    ],
+    "Daniel": [
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "8:30h - 15h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "7h - 14h"
+        },
+        {
+            "dia_mes": "2",
+            "dia_semana": "Quinta",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "3",
+            "dia_semana": "Sexta",
+            "horario": "7h - 15h"
+        },
+        {
+            "dia_mes": "4",
+            "dia_semana": "Sábado",
+            "horario": "9h - 13h / 16h - 19h"
+        },
+        {
+            "dia_mes": "5",
+            "dia_semana": "Domingo",
+            "horario": "9h - 13h / 16:30h - 19h"
+        },
+        {
+            "dia_mes": "6",
+            "dia_semana": "Segunda",
+            "horario": "9h - 12h / 15h - 19h"
+        },
+        {
+            "dia_mes": "7",
+            "dia_semana": "Terça",
+            "horario": "9h - 12h / 15h - 19h"
+        },
+        {
+            "dia_mes": "8",
+            "dia_semana": "Quarta",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "9",
+            "dia_semana": "Quinta",
+            "horario": "9h - 12h / 15h - 19h"
+        }
+    ],
+    "Eduarda": [
+        {
+            "dia_mes": "25",
+            "dia_semana": "2ª",
+            "horario": "9h - 16h"
+        },
+        {
+            "dia_mes": "26",
+            "dia_semana": "3ª",
+            "horario": "9h - 16h"
+        },
+        {
+            "dia_mes": "27",
+            "dia_semana": "4ª",
+            "horario": "9h - 16h"
+        },
+        {
+            "dia_mes": "28",
+            "dia_semana": "5ª",
+            "horario": "Folga"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "6ª",
+            "horario": "9h - 16h"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "Sáb",
+            "horario": "8:30h - 12:30h / 14h - 17h"
+        },
+        {
+            "dia_mes": "31",
+            "dia_semana": "Dom",
+            "horario": "8:30h - 12:30h / 16h - 19h"
+        }
+    ],
+    "Miguel": [
+        {
+            "dia_mes": "28",
+            "dia_semana": "Domingo",
+            "horario": "8h - 12h"
+        },
+        {
+            "dia_mes": "29",
+            "dia_semana": "2ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "30",
+            "dia_semana": "3ª",
+            "horario": "X"
+        },
+        {
+            "dia_mes": "1",
+            "dia_semana": "4ª",
+            "horario": "X"
+        }
+    ]
+}

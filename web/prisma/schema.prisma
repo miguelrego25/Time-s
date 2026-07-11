@@ -1,0 +1,203 @@
+// Prisma schema — "Agentic Architect" workforce scheduler
+// Entities from PRD §5, relational integrity per business rules in PRD §6.
+//
+// Notes on business rules that live in the scheduling engine (not expressible
+// as DB constraints; documented here for traceability):
+//   - Rank weights (RANK_1 = 1.0, RANK_2 = 0.5) and the "Rank 2 never alone" rule (§6.1)
+//   - Max 2 store visits (shifts) per user per day (§6.2)
+//   - High-traffic staffing minimums derived from TrafficPattern data (§6.3)
+// The DB does enforce: exact duplicate shift slots per user (§6.5) via a unique
+// constraint, referential integrity for all relations, and one schedule per
+// store per week.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+/// PRD §3 — Administrador Geral, Gestor de Loja, Funcionário.
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+/// PRD §6.1 — RANK_1 (senior, weight 1.0, autonomous);
+/// RANK_2 (junior, weight 0.5, must always overlap a RANK_1).
+enum Rank {
+  RANK_1
+  RANK_2
+}
+
+enum ContractType {
+  FULL_TIME
+  PART_TIME
+}
+
+/// PRD §5 — sick leave, vacation, appointments, contractual restrictions.
+enum ConstraintType {
+  SICK_LEAVE
+  VACATION
+  APPOINTMENT
+  CONTRACTUAL
+  OTHER
+}
+
+/// PRD §5 — weekly schedule aggregate states (Rascunho / Publicado).
+enum ScheduleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+/// PRD §5 — store configuration, operating times, traffic reference.
+model Store {
+  id        String   @id @default(cuid())
+  name      String
+  /// Operating window, "HH:mm" 24h local time.
+  openTime  String
+  closeTime String
+
+  // Per-store scheduling parameters (PRD §3.1 "parametrizações algorítmicas";
+  // user decision 2026-07-09: staffing minimums must be configurable/adjustable
+  // per store, not global engine constants).
+  /// Minimum required capacity (sum of Rank weights) per open 30-min block.
+  minStaffCapacity  Float @default(1.0)
+  /// Minimum required capacity during high-traffic (peak) blocks (§6.3).
+  peakStaffCapacity Float @default(2.0)
+  /// A block is a peak when its traffic >= ratio × that DAY's open-hours mean.
+  /// Per-day normalization keeps globally busier weekend days from being
+  /// flagged wall-to-wall while weekday rushes go undetected.
+  peakTrafficRatio  Float @default(1.5)
+  /// Minimum duration of an engine-generated shift, in minutes.
+  minShiftMinutes   Int   @default(240)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Employees whose home store is this one (1:N).
+  /// Cross-store work ("imported" staff, §6.5) happens through Shift.storeId,
+  /// which effectively gives User <-> Store an N:M via shifts.
+  employees       User[]
+  schedules       Schedule[]
+  shifts          Shift[]
+  trafficPatterns TrafficPattern[]
+}
+
+/// PRD §5 — user/employee with Rank, role and contract parameters.
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  role         UserRole     @default(EMPLOYEE)
+  rank         Rank         @default(RANK_2)
+  contractType ContractType @default(FULL_TIME)
+  /// Contracted hours per week (engine target, e.g. 40).
+  weeklyContractHours Int
+  /// Hard cap of working hours in a single day (engine constraint).
+  maxDailyHours       Int    @default(8)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Home store (1:N). Nullable so a global ADMIN needs no store.
+  homeStore   Store?  @relation(fields: [homeStoreId], references: [id], onDelete: SetNull)
+  homeStoreId String?
+
+  availabilityConstraints AvailabilityConstraint[]
+  shifts                  Shift[]
+
+  @@index([homeStoreId])
+}
+
+/// PRD §5 — absences and restrictions the engine must respect
+/// (baixas, férias, consultas, restrições contratuais).
+model AvailabilityConstraint {
+  id       String         @id @default(cuid())
+  type     ConstraintType
+  /// Constraint window; whole-day absences span 00:00–24:00.
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@index([userId, startsAt, endsAt])
+}
+
+/// PRD §5/§6.3 — historical customer-flow ingestion (JSON), 30-minute blocks,
+/// 7 days x 24h. The engine derives "high traffic" peaks from `data`.
+model TrafficPattern {
+  id   String @id @default(cuid())
+  /// Raw ingested payload: 7 days x 48 half-hour blocks (validated with Zod at the API layer).
+  data Json
+  /// Only one active pattern per store drives generation; older ones are kept as history.
+  isActive      Boolean  @default(true)
+  effectiveFrom DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  @@index([storeId, isActive])
+}
+
+/// PRD §5 — weekly schedule aggregate per store, with Draft/Published state.
+model Schedule {
+  id     String         @id @default(cuid())
+  /// Monday of the week this schedule covers (date only).
+  weekStart   DateTime       @db.Date
+  status      ScheduleStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  shifts Shift[]
+
+  /// One schedule per store per week.
+  @@unique([storeId, weekStart])
+}
+
+/// PRD §5 — time entity linking User and Store within a weekly Schedule.
+model Shift {
+  id       String   @id @default(cuid())
+  startsAt DateTime
+  endsAt   DateTime
+  /// Display label, e.g. "Prep & Bake", "Open Cafe".
+  roleLabel String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schedule   Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  scheduleId String
+
+  /// Denormalized from Schedule.store to make cross-store overlap checks (§6.5)
+  /// a single indexed query on (userId, startsAt) across all stores.
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  /// Nullable: an unassigned shift is a "gap" the manager fills manually (§6.4).
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+
+  /// §6.5 — physically blocks the exact same time slot being assigned twice
+  /// to one user (partial overlaps are detected by the engine).
+  @@unique([userId, startsAt, endsAt])
+  @@index([storeId, startsAt])
+  @@index([scheduleId])
+}

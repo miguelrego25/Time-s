@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+web/.next/
+web/out/
+
+# Generated Prisma client
+web/src/generated/
+
+# Production builds
+build/
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
