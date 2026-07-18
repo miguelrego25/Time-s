@@ -36,6 +36,14 @@ export interface EngineWeights {
   OVERTIME_PENALTY: number;
   /** Penalize capacity bought in excess of what the block still needs. */
   CAPACITY_OVERSHOOT: number;
+  /**
+   * Soft nudge toward whoever carries the least surplus in the hours bank —
+   * spreads extra/overtime hours away from people who already have a lot
+   * banked, instead of letting the same few keep accumulating (user request
+   * 2026-07-14). Deliberately smaller than CAPACITY_OVERSHOOT: it only
+   * tips close calls, never overrides rank/continuity/contract priorities.
+   */
+  HOURS_BANK_BALANCE: number;
 }
 
 export const DEFAULT_WEIGHTS: EngineWeights = {
@@ -45,6 +53,7 @@ export const DEFAULT_WEIGHTS: EngineWeights = {
   SPLIT_PENALTY: 40,
   OVERTIME_PENALTY: 60,
   CAPACITY_OVERSHOOT: 20,
+  HOURS_BANK_BALANCE: 15,
 };
 
 /** Safety valve: a block can never need more than this many assignments. */

@@ -6,12 +6,14 @@ import {
   dateAtBlock,
   dateAtMinutes,
   dayIndexOf,
+  daysBetweenUTC,
   durationHours,
   formatShiftRange,
   formatTime12h,
   formatWeekLabel,
   formatWeekParam,
   isoDateToUTC,
+  isSameCalendarDayUTC,
   minutesIntoDay,
   mondayOfUTC,
   parseHHmm,
@@ -103,6 +105,36 @@ describe("formatting", () => {
   });
 });
 
+describe("pt-PT locale formatting", () => {
+  it("uses the 24h clock instead of AM/PM", () => {
+    expect(formatTime12h(new Date(Date.UTC(2026, 6, 6, 6, 0)), "pt-PT")).toBe("06:00");
+    expect(formatTime12h(new Date(Date.UTC(2026, 6, 6, 18, 30)), "pt-PT")).toBe("18:30");
+    expect(formatTime12h(new Date(Date.UTC(2026, 6, 6, 0, 0)), "pt-PT")).toBe("00:00");
+  });
+
+  it("formats shift ranges in 24h", () => {
+    expect(
+      formatShiftRange(
+        new Date(Date.UTC(2026, 6, 6, 6, 0)),
+        new Date(Date.UTC(2026, 6, 6, 14, 0)),
+        "pt-PT",
+      ),
+    ).toBe("06:00 - 14:00");
+  });
+
+  it("formats the week label with day-before-month order and PT month abbreviations", () => {
+    expect(formatWeekLabel(MONDAY, "pt-PT")).toBe("6 Jul - 12 Jul");
+    expect(formatWeekLabel(new Date(Date.UTC(2026, 5, 29)), "pt-PT")).toBe("29 Jun - 5 Jul");
+  });
+
+  it("labels the schedule grid columns with PT weekday abbreviations", () => {
+    const days = buildScheduleDays(MONDAY, "2026-07-08", "pt-PT");
+    expect(days.map((d) => d.label)).toEqual([
+      "SEG 6", "TER 7", "QUA 8", "QUI 9", "SEX 10", "SÁB 11", "DOM 12",
+    ]);
+  });
+});
+
 describe("buildScheduleDays", () => {
   it("labels the seven columns and flags weekend + today", () => {
     const days = buildScheduleDays(MONDAY, "2026-07-08");
@@ -125,5 +157,40 @@ describe("isoDateToUTC/addDaysUTC", () => {
   it("builds UTC midnights and shifts whole days", () => {
     expect(isoDateToUTC("2026-07-06").getTime()).toBe(Date.UTC(2026, 6, 6));
     expect(addDaysUTC(MONDAY, 7)).toEqual(new Date(Date.UTC(2026, 6, 13)));
+  });
+});
+
+describe("daysBetweenUTC", () => {
+  it("counts whole days forward and backward", () => {
+    expect(daysBetweenUTC(MONDAY, addDaysUTC(MONDAY, 5))).toBe(5);
+    expect(daysBetweenUTC(addDaysUTC(MONDAY, 5), MONDAY)).toBe(-5);
+    expect(daysBetweenUTC(MONDAY, MONDAY)).toBe(0);
+  });
+});
+
+describe("isSameCalendarDayUTC", () => {
+  it("requires an exact year match by default", () => {
+    expect(isSameCalendarDayUTC(new Date(Date.UTC(2026, 11, 25)), new Date(Date.UTC(2026, 11, 25)))).toBe(
+      true,
+    );
+    expect(isSameCalendarDayUTC(new Date(Date.UTC(2026, 11, 25)), new Date(Date.UTC(2027, 11, 25)))).toBe(
+      false,
+    );
+  });
+
+  it("ignores the year when asked, for recurring holidays", () => {
+    expect(
+      isSameCalendarDayUTC(new Date(Date.UTC(2026, 11, 25)), new Date(Date.UTC(2019, 11, 25)), {
+        ignoreYear: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("still rejects a different month or day", () => {
+    expect(
+      isSameCalendarDayUTC(new Date(Date.UTC(2026, 11, 25)), new Date(Date.UTC(2026, 11, 24)), {
+        ignoreYear: true,
+      }),
+    ).toBe(false);
   });
 });

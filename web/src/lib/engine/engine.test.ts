@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { generateWeekSchedule } from "@/lib/engine";
 import { DEFAULT_WEIGHTS } from "@/lib/engine/config";
+import { hoursBankAdjustment } from "@/lib/engine/score";
 import type {
   EngineEmployee,
   EngineInput,
@@ -38,6 +39,7 @@ function emp(
     rank,
     weeklyContractHours: 40,
     maxDailyHours: 8,
+    hoursBankBalance: 0,
     ...overrides,
   };
 }
@@ -304,6 +306,34 @@ describe("engine — determinism and traceability", () => {
   });
 });
 
+describe("engine — hours-bank balance preference (user request 2026-07-14)", () => {
+  it("prefers the employee with the lower hours-bank balance when otherwise tied", () => {
+    // Same rank, same contract, same everything except the bank — id order alone
+    // would pick "high-bank" ('h' < 'l'), so this only passes via the new signal.
+    const employees = [
+      emp("high-bank", "RANK_1", { hoursBankBalance: 20 }),
+      emp("low-bank", "RANK_1", { hoursBankBalance: -20 }),
+    ];
+    const result = generateWeekSchedule(input({ employees }));
+
+    const firstDecision = result.trace.find((e) => e.kind === "decision");
+    expect(firstDecision?.kind).toBe("decision");
+    if (firstDecision?.kind === "decision") {
+      expect(firstDecision.chosen.userId).toBe("low-bank");
+    }
+  });
+
+  it("hoursBankAdjustment rewards debt and penalizes surplus, clamped to one contract week", () => {
+    const owesHours = emp("owes", "RANK_1", { hoursBankBalance: -100 }); // beyond one week
+    const owedHours = emp("owed", "RANK_1", { hoursBankBalance: 100 });
+    const even = emp("even", "RANK_1", { hoursBankBalance: 0 });
+
+    expect(hoursBankAdjustment(owesHours, DEFAULT_WEIGHTS)).toBe(DEFAULT_WEIGHTS.HOURS_BANK_BALANCE);
+    expect(hoursBankAdjustment(owedHours, DEFAULT_WEIGHTS)).toBe(-DEFAULT_WEIGHTS.HOURS_BANK_BALANCE);
+    expect(hoursBankAdjustment(even, DEFAULT_WEIGHTS)).toBeCloseTo(0, 10);
+  });
+});
+
 describe("engine — input validation", () => {
   it("rejects a malformed week", () => {
     expect(() => generateWeekSchedule(input({ weekStartIso: "6 July" }))).toThrow();
@@ -316,5 +346,82 @@ describe("engine — input validation", () => {
       days: Array.from({ length: 7 }, () => new Array(47).fill(0)),
     } as unknown as TrafficPatternData;
     expect(() => generateWeekSchedule(input({ traffic: broken }))).toThrow();
+  });
+});
+
+describe("engine — preserving manual assignments (existingAssignments)", () => {
+  it("keeps a seeded assignment in place and never re-covers what it already satisfies", () => {
+    const employees = [emp("sarah", "RANK_1"), emp("mike", "RANK_1")];
+    const result = generateWeekSchedule(
+      input({
+        employees,
+        existingAssignments: [
+          { userId: "sarah", rank: "RANK_1", dayIndex: 0, startBlock: OPEN_START, endBlock: OPEN_END },
+        ],
+      }),
+    );
+
+    // Sarah's whole Monday was already placed by hand — base demand (1.0) is
+    // already satisfied by her alone, so neither she nor Mike should be
+    // assigned anything extra that day, and it must not show up as a gap.
+    const monday = result.assignments.filter((a) => a.dayIndex === 0);
+    expect(monday).toEqual([
+      { userId: "sarah", dayIndex: 0, startBlock: OPEN_START, endBlock: OPEN_END },
+    ]);
+    expect(result.gaps.filter((g) => g.dayIndex === 0)).toEqual([]);
+  });
+
+  it("adds a Rank 1 anchor around a seeded Rank 2 shift when one is available (auto-repairs §6.1)", () => {
+    const employees = [emp("sarah", "RANK_1"), emp("anna", "RANK_2")];
+    const result = generateWeekSchedule(
+      input({
+        employees,
+        existingAssignments: [
+          { userId: "anna", rank: "RANK_2", dayIndex: 0, startBlock: OPEN_START, endBlock: OPEN_END },
+        ],
+      }),
+    );
+
+    expectRank2AlwaysAnchored(result, employees);
+    expect(result.conflicts.filter((c) => c.type === "rank2_alone")).toEqual([]);
+  });
+
+  it("reports rank2_alone when a seeded Rank 2 shift can't be anchored — the 'not possible' signal", () => {
+    const employees = [emp("anna", "RANK_2")];
+    const result = generateWeekSchedule(
+      input({
+        employees,
+        existingAssignments: [
+          { userId: "anna", rank: "RANK_2", dayIndex: 0, startBlock: OPEN_START, endBlock: OPEN_END },
+        ],
+      }),
+    );
+
+    // No Rank 1 exists anywhere in the roster to anchor it — the solver can't
+    // repair this, and the shared validator (the same one the caller checks
+    // to decide "not possible to build on the manual edits") flags it.
+    expect(result.conflicts.some((c) => c.type === "rank2_alone")).toBe(true);
+  });
+
+  it("lets a shift borrowed from another store's roster (§6.5) anchor coverage without being in `employees`", () => {
+    const employees = [emp("anna", "RANK_2")];
+    const result = generateWeekSchedule(
+      input({
+        store: store({ minStaffCapacity: 1.5 }),
+        employees,
+        existingAssignments: [
+          // "beatriz" is not part of this store's roster — a manually
+          // borrowed Rank 1, exactly like the multi-store lending feature.
+          { userId: "beatriz", rank: "RANK_1", dayIndex: 0, startBlock: OPEN_START, endBlock: OPEN_END },
+        ],
+      }),
+    );
+
+    expect(result.assignments.every((a) => a.userId !== "beatriz")).toBe(true);
+    expect(result.conflicts.filter((c) => c.type === "rank2_alone")).toEqual([]);
+    // Beatriz's 1.0 alone falls short of the 1.5 required — Anna's 0.5 is
+    // needed, and only becomes legal because Beatriz already anchors it.
+    expect(result.assignments.some((a) => a.userId === "anna" && a.dayIndex === 0)).toBe(true);
+    expect(result.gaps.filter((g) => g.dayIndex === 0)).toEqual([]);
   });
 });

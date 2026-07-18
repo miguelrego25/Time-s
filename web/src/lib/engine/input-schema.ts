@@ -36,9 +36,13 @@ export const engineInputSchema = z.object({
       rank: z.enum(["RANK_1", "RANK_2"]),
       weeklyContractHours: z.number().positive(),
       maxDailyHours: z.number().positive(),
+      hoursBankBalance: z.number(),
     }),
   ),
   unavailable: z.array(blockRangeSchema.and(z.object({ userId: z.string(), type: z.string() }))),
   crossStoreBusy: z.array(blockRangeSchema.and(z.object({ userId: z.string() }))),
   traffic: trafficPatternDataSchema.nullable(),
+  existingAssignments: z
+    .array(blockRangeSchema.and(z.object({ userId: z.string(), rank: z.enum(["RANK_1", "RANK_2"]) })))
+    .default([]),
 });

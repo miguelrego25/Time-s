@@ -125,6 +125,22 @@ function runValidator(
     startsAt: dateAtBlock(weekStart, a.dayIndex, a.startBlock),
     endsAt: dateAtBlock(weekStart, a.dayIndex, a.endBlock),
   }));
+
+  // A seeded existing assignment for someone outside this store's roster
+  // (borrowed from another store, §6.5) never appears in `assignments` — the
+  // solver only tracks/moves its own roster. Without re-adding it here as
+  // local evidence, a Rank 2 the solver correctly anchored against it would
+  // be misreported as alone by this same validator.
+  const rosterIds = new Set(input.employees.map((e) => e.id));
+  const borrowedSeeds = (input.existingAssignments ?? []).filter((e) => !rosterIds.has(e.userId));
+  const borrowedEvidence: ValidatorShift[] = borrowedSeeds.map((b, index) => ({
+    id: `e${index}`,
+    userId: b.userId,
+    storeId: input.storeId,
+    startsAt: dateAtBlock(weekStart, b.dayIndex, b.startBlock),
+    endsAt: dateAtBlock(weekStart, b.dayIndex, b.endBlock),
+  }));
+
   const crossStoreShifts: ValidatorShift[] = input.crossStoreBusy.map((b, index) => ({
     id: `x${index}`,
     userId: b.userId,
@@ -136,9 +152,21 @@ function runValidator(
   const conflicts = validateWeek({
     weekStart,
     storeId: input.storeId,
-    shifts,
+    shifts: [...shifts, ...borrowedEvidence],
     crossStoreShifts,
-    users: input.employees,
+    users: [
+      ...input.employees,
+      // No real contract/daily-hours data travels with a borrowed seed (the
+      // engine stays I/O-free) — Infinity keeps this evidence-only row from
+      // ever tripping the overtime check itself.
+      ...borrowedSeeds.map((b) => ({
+        id: b.userId,
+        name: b.userId,
+        rank: b.rank,
+        weeklyContractHours: Number.POSITIVE_INFINITY,
+        maxDailyHours: Number.POSITIVE_INFINITY,
+      })),
+    ],
     constraints: input.unavailable.map((u) => ({
       userId: u.userId,
       type: u.type,
@@ -149,6 +177,7 @@ function runValidator(
 
   const flat: EngineConflict[] = [];
   for (const [shiftKey, list] of conflicts) {
+    if (!shiftKey.startsWith("a")) continue; // evidence-only rows are never reported themselves
     for (const conflict of list) {
       flat.push({ shiftKey, type: conflict.type, message: conflict.message });
     }

@@ -20,7 +20,7 @@ import {
   formatTime12h,
   minutesIntoDay,
 } from "@/lib/dates";
-import type { ConflictType, ShiftConflict } from "@/lib/types";
+import type { ConflictI18n, ConflictType, ShiftConflict } from "@/lib/types";
 
 // Plain-data inputs, deliberately decoupled from Prisma's generated types so
 // the module stays pure and trivially testable. Prisma rows are structurally
@@ -94,9 +94,9 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
   const conflicts: ConflictsByShift = new Map();
   const usersById = new Map(input.users.map((u) => [u.id, u]));
 
-  const add = (shiftId: string, type: ConflictType, message: string) => {
+  const add = (shiftId: string, type: ConflictType, message: string, i18n: ConflictI18n) => {
     const list = conflicts.get(shiftId) ?? [];
-    list.push({ type, message });
+    list.push({ type, message, i18n });
     conflicts.set(shiftId, list);
   };
 
@@ -129,11 +129,13 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
           [b, a],
         ] as const) {
           if (local.storeId !== input.storeId) continue;
-          const where = other.storeId === input.storeId ? "" : " at another store";
+          const elsewhere = other.storeId !== input.storeId;
+          const where = elsewhere ? " at another store" : "";
           add(
             local.id,
             "overlap",
             `Overlaps a shift${where} (${formatShiftRange(other.startsAt, other.endsAt)})`,
+            { key: "overlap", otherStart: other.startsAt, otherEnd: other.endsAt, elsewhere },
           );
         }
       }
@@ -152,7 +154,10 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
     for (const c of constraintsByUser.get(shift.userId) ?? []) {
       if (!overlaps(shift.startsAt, shift.endsAt, c.startsAt, c.endsAt)) continue;
       const label = c.type.toLowerCase().replace(/_/g, " ");
-      add(shift.id, "unavailable", `Employee is unavailable: ${label}`);
+      add(shift.id, "unavailable", `Employee is unavailable: ${label}`, {
+        key: "unavailable",
+        constraintType: c.type,
+      });
     }
   }
 
@@ -201,6 +206,7 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
       shiftId,
       "rank2_alone",
       `Rank 2 alone from ${formatTime12h(from)} — a Rank 1 must be present (§6.1)`,
+      { key: "rank2Alone", from },
     );
   }
 
@@ -220,6 +226,7 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
         shift.id,
         "overtime",
         `Over contract: ${formatHours(total)} of ${user.weeklyContractHours}h this week`,
+        { key: "overtimeWeekly", workedHours: total, contract: user.weeklyContractHours },
       );
     }
     // Daily cap (engine hard rule; here as a backstop for manual/seeded data).
@@ -237,6 +244,7 @@ export function validateWeek(input: ValidationInput): ConflictsByShift {
           shift.id,
           "overtime",
           `Exceeds max daily hours: ${formatHours(dayTotal)} of ${user.maxDailyHours}h`,
+          { key: "overtimeDaily", workedHours: dayTotal, max: user.maxDailyHours },
         );
       }
     }

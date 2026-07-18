@@ -20,3 +20,26 @@ Começar a fazer um horário e depois pedir para terminar
 
 verificar se é possivel usar funcionários com menos horas no banco de horas
 
+done - Implementar forma dinamica de ir buscar sempre os feriados
+
+Não deve ser possivel marcar férias para cima de feriados
+
+
+
+Gestor de Loja:
+Aprovar horários/ férias
+Gestão de Ranks
+
+
+RH:
+done - Onboarding de novas pessoas criação de novos utilizadores. Podendo guardar o contrato dentro da pagina pessoal de cada funcionário
+Alerta de Caducidade do Contrato
+Aprovar Sick Leave 
+Cálculo de Salário Final(Poder dar prémios/pagar banco de horas)
+O Hr terá um interface que servirá para poder fazer agendamentos de formações, Modificações na folha salarial, gerir seguros de saude, gerir selos/seguros de viaturas, potencialmente mass upload de CVs para escolher um candidato apropriado aos nossos requisitos
+Analisar possiveis periodos de maior afluencia na parte de cada loja, através de analise de faturação e poder prevenir saber quando será necessario contratar mais funcionários
+Construção de um export ao final do mes com o salário a pagar a toda a gente.(Isto vai envolver adicionar calculos de segurança social subsidio de alimentação e por ai fora) 
+
+Estive a pensar e se calhar quero aumentar ainda mais a funcionalidade deste programa. 
+Queria adicionar mais tipos de users agora para a fábrica como por exemplo HR, Contabilidade, Produção, Gerencia. 
+A gerencia terá que ter acesso a todos os modulos do programa. 

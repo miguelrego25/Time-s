@@ -5,6 +5,7 @@ import {
   addDaysUTC,
   dateAtMinutes,
   formatWeekParam,
+  isoDateToUTC,
   mondayOfCurrentWeek,
   parseHHmm,
 } from "../src/lib/dates";
@@ -87,13 +88,19 @@ async function main() {
 
   const downtown = await prisma.store.upsert({
     where: { id: "store-downtown" },
-    update: {},
+    // Re-applied on every seed run so the demo toggle stays on even for a
+    // database seeded before Coastal Heuristics existed.
+    update: { weatherAdjustmentEnabled: true },
     create: {
       id: "store-downtown",
       name: "Downtown Bakery",
       openTime: "06:00",
       closeTime: "20:00",
       // Scheduling parameters use the schema defaults (1.0 / 2.0 / 1.5 / 240).
+      // Coastal Heuristics is on here (has an active traffic pattern to
+      // reshape) and off on Westside (schema default) — same intentional
+      // asymmetry as the traffic pattern itself, see the module comment above.
+      weatherAdjustmentEnabled: true,
     },
   });
   const westside = await prisma.store.upsert({
@@ -176,6 +183,61 @@ async function main() {
   }
   const userIds = users.map((u) => u.id);
 
+  // --- Fase 5.1 / 5.3 test accounts ------------------------------------------
+  // Each links to a real Clerk sign-in by email (see lib/auth.ts's lazy sync).
+  // ADMIN has no home store (global, matches every store per PRD §3); the
+  // MANAGER is pinned to Downtown. The six seeded staff above are EMPLOYEEs.
+  // To exercise all three roles with a single Clerk login, change your own
+  // row's `role`/`homeStoreId` in db:studio (see HANDOVER Fase 5 notes).
+  await prisma.user.upsert({
+    where: { id: "user-admin-miguel" },
+    update: {},
+    create: {
+      id: "user-admin-miguel",
+      name: "Miguel Rego",
+      email: "miguel.m.rego@gmail.com",
+      role: "ADMIN",
+      rank: "RANK_1",
+      contractType: "FULL_TIME",
+      weeklyContractHours: 40,
+      maxDailyHours: 8,
+      homeStoreId: null,
+    },
+  });
+  await prisma.user.upsert({
+    where: { id: "user-manager-downtown" },
+    update: {},
+    create: {
+      id: "user-manager-downtown",
+      name: "Downtown Manager",
+      email: "manager.downtown@artisanbakeworks.test",
+      role: "MANAGER",
+      rank: "RANK_1",
+      contractType: "FULL_TIME",
+      weeklyContractHours: 40,
+      maxDailyHours: 8,
+      homeStoreId: downtown.id,
+    },
+  });
+  // HR — user decision 2026-07-16: global role (no home store), same as
+  // ADMIN. First responsibility is onboarding (creating new roster rows via
+  // /onboarding); see lib/authz.ts::rolesAssignableBy.
+  await prisma.user.upsert({
+    where: { id: "user-hr-central" },
+    update: {},
+    create: {
+      id: "user-hr-central",
+      name: "Central HR",
+      email: "hr@artisanbakeworks.test",
+      role: "HR",
+      rank: "RANK_1",
+      contractType: "FULL_TIME",
+      weeklyContractHours: 40,
+      maxDailyHours: 8,
+      homeStoreId: null,
+    },
+  });
+
   // --- availability constraints (current week; recreate for idempotency) ---
   const weekEnd = addDaysUTC(weekStart, 7);
   await prisma.availabilityConstraint.deleteMany({
@@ -200,6 +262,39 @@ async function main() {
     ],
   });
 
+  // --- vacation requests (user decision 2026-07-16; fixed ids for idempotency,
+  // dated outside the current demo week so they don't disturb the deliberate
+  // Anna Lee conflict scenario below) --------------------------------------
+  await prisma.vacationRequest.upsert({
+    where: { id: "vacation-carlos-pending" },
+    update: {},
+    create: {
+      id: "vacation-carlos-pending",
+      userId: "user-carlos",
+      storeId: downtown.id,
+      startsAt: addDaysUTC(weekStart, 14),
+      endsAt: addDaysUTC(weekStart, 17), // 3 days off, awaiting approval
+      reason: "Praia com a família",
+      status: "PENDING",
+    },
+  });
+  await prisma.vacationRequest.upsert({
+    where: { id: "vacation-mike-approved" },
+    update: {},
+    create: {
+      id: "vacation-mike-approved",
+      userId: "user-mike",
+      storeId: downtown.id,
+      startsAt: addDaysUTC(weekStart, 21),
+      endsAt: addDaysUTC(weekStart, 26), // 5 days off, already reviewed
+      reason: "Férias de verão",
+      status: "APPROVED",
+      reviewedAt: new Date(), // audit instant, not wall-time domain data
+      reviewedById: "user-manager-downtown",
+      reviewNote: "Aprovado — período tranquilo na loja.",
+    },
+  });
+
   // --- traffic pattern (Downtown only; latest one active) -------------------
   await prisma.trafficPattern.deleteMany({ where: { storeId: downtown.id } });
   await prisma.trafficPattern.create({
@@ -209,6 +304,39 @@ async function main() {
       isActive: true,
     },
   });
+
+  // --- holidays (global recurring national ones + one store-specific demo) --
+  // Fixed ids + upsert, same idempotency pattern as stores/users above.
+  // "Auto-Generate treats a holiday like a weekend day" (2026-07-14): see
+  // lib/holidays.ts — these rows are just data, the traffic swap happens in
+  // generateSchedule.
+  const holidaySeeds = [
+    { id: "holiday-new-year", date: "2026-01-01", name: "New Year's Day", recurring: true, storeId: null },
+    { id: "holiday-christmas", date: "2026-12-25", name: "Christmas Day", recurring: true, storeId: null },
+    { id: "holiday-portugal-day", date: "2026-06-10", name: "Portugal Day", recurring: true, storeId: null },
+    // Store-specific example (a municipal holiday) — not recurring, since
+    // movable/municipal dates are typically re-entered year to year.
+    {
+      id: "holiday-downtown-municipal",
+      date: "2026-09-21",
+      name: "Downtown Municipal Holiday",
+      recurring: false,
+      storeId: downtown.id,
+    },
+  ] as const;
+  for (const h of holidaySeeds) {
+    await prisma.holiday.upsert({
+      where: { id: h.id },
+      update: {},
+      create: {
+        id: h.id,
+        date: isoDateToUTC(h.date),
+        name: h.name,
+        recurring: h.recurring,
+        storeId: h.storeId,
+      },
+    });
+  }
 
   // --- demo DRAFT schedule for Downtown, current week -----------------------
   // deleteMany + createMany (not upsert-per-shift): the @@unique on
@@ -249,15 +377,16 @@ async function main() {
   });
 
   // --- summary ---------------------------------------------------------------
-  const [storeCount, userCount, constraintCount, shiftCount] = await Promise.all([
+  const [storeCount, userCount, constraintCount, vacationCount, shiftCount] = await Promise.all([
     prisma.store.count(),
     prisma.user.count(),
     prisma.availabilityConstraint.count(),
+    prisma.vacationRequest.count(),
     prisma.shift.count({ where: { scheduleId: schedule.id } }),
   ]);
   console.log(
-    `Seeded ${storeCount} stores, ${userCount} users, ${constraintCount} constraints; ` +
-      `demo DRAFT schedule for week ${formatWeekParam(weekStart)} has ${shiftCount} shifts.`,
+    `Seeded ${storeCount} stores, ${userCount} users, ${constraintCount} constraints, ` +
+      `${vacationCount} vacation requests; demo DRAFT schedule for week ${formatWeekParam(weekStart)} has ${shiftCount} shifts.`,
   );
   const summary = await prisma.user.findMany({
     select: { name: true, rank: true, contractType: true, weeklyContractHours: true, homeStoreId: true },

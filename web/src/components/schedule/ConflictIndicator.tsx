@@ -1,15 +1,16 @@
 import { Icon } from "@/components/ui/Icon";
-import type { ShiftConflict, ConflictType } from "@/lib/types";
+import type { ViewShiftConflict, ViewConflictType } from "@/lib/types";
 
 interface ConflictIndicatorProps {
-  conflict: ShiftConflict;
+  conflict: ViewShiftConflict;
 }
 
-const conflictIcons: Record<ConflictType, string> = {
+const conflictIcons: Record<ViewConflictType, string> = {
   overlap: "warning",
   overtime: "schedule",
   rank2_alone: "person_off",
   unavailable: "event_busy",
+  too_many_shifts: "filter_3",
 };
 
 export function ConflictIndicator({ conflict }: ConflictIndicatorProps) {

@@ -28,7 +28,7 @@ import {
 import type { AvailabilityIndex } from "@/lib/engine/availability";
 import type { DemandGrid } from "@/lib/engine/demand";
 import { topCandidates } from "@/lib/engine/logger";
-import { scoreCandidate } from "@/lib/engine/score";
+import { hoursBankAdjustment, scoreCandidate } from "@/lib/engine/score";
 import { emptyGrid, minutesToBlocks, openBlocks, type OpenWindow } from "@/lib/engine/slots";
 import type {
   CandidateTrace,
@@ -125,6 +125,36 @@ export function solve(ctx: SolveContext): SolveResult {
     minutesToBlocks(ctx.input.store.minShiftMinutes),
     Math.max(1, ctx.window.endBlock - ctx.window.startBlock),
   );
+
+  // Seed pre-existing manual assignments ("preserve manual edits" mode,
+  // empty by default) before Pass A runs. Occupying their capacity/anchor/
+  // day-visit/contract bookkeeping up front means Pass A only ever fills
+  // what's genuinely still missing — it never re-scores or duplicates a
+  // block a manager already placed by hand. An employee outside this
+  // store's roster (borrowed from elsewhere, §6.5) has no `state` to grow,
+  // so only its coverage/anchor contribution is recorded.
+  for (const existing of ctx.input.existingAssignments ?? []) {
+    const state = states.get(existing.userId);
+    if (state) {
+      state.intervals[existing.dayIndex].push({
+        startBlock: existing.startBlock,
+        endBlock: existing.endBlock,
+      });
+      for (let b = existing.startBlock; b < existing.endBlock; b++) {
+        occupy(state, existing.dayIndex, b);
+      }
+    } else {
+      for (let b = existing.startBlock; b < existing.endBlock; b++) {
+        if (existing.rank === "RANK_1") rank1Count[existing.dayIndex][b]++;
+        else rank2Count[existing.dayIndex][b]++;
+      }
+    }
+  }
+  for (const state of states.values()) {
+    for (let day = 0; day < DAYS_PER_WEEK; day++) {
+      state.intervals[day].sort((a, b) => a.startBlock - b.startBlock);
+    }
+  }
 
   /** An adjacent interval this employee can grow by one block to cover `block`. */
   function findExtension(state: EmployeeState, day: number, block: number): Move | null {
@@ -278,15 +308,14 @@ export function solve(ctx: SolveContext): SolveResult {
   let progressed = true;
   while (progressed && iterations++ < MAX_FILL_ITERATIONS) {
     progressed = false;
+    // Contract deficit dominates (furthest-below-contract first); the hours-bank
+    // signal only nudges close calls, same soft weight as the Pass A scorer.
+    const fillPriority = (s: EmployeeState): number =>
+      s.employee.weeklyContractHours * 60 - s.weekMinutes + hoursBankAdjustment(s.employee, ctx.weights);
+
     const hungry = [...states.values()]
       .filter((s) => s.weekMinutes + 30 <= s.employee.weeklyContractHours * 60)
-      .sort(
-        (a, b) =>
-          b.employee.weeklyContractHours * 60 -
-            b.weekMinutes -
-            (a.employee.weeklyContractHours * 60 - a.weekMinutes) ||
-          a.employee.id.localeCompare(b.employee.id),
-      );
+      .sort((a, b) => fillPriority(b) - fillPriority(a) || a.employee.id.localeCompare(b.employee.id));
 
     for (const state of hungry) {
       const best = bestFillExtension(state);

@@ -16,6 +16,7 @@
  * timezone bakery chain; revisit here if multi-timezone stores ever appear.
  */
 
+import type { Locale } from "@/lib/i18n/locales";
 import type { ScheduleDay } from "@/lib/types";
 
 export const BLOCK_MINUTES = 30;
@@ -25,11 +26,25 @@ export const MS_PER_MINUTE = 60_000;
 export const MS_PER_HOUR = 3_600_000;
 export const MS_PER_DAY = 86_400_000;
 
-const DAY_LABELS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
-const MONTH_LABELS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-] as const;
+/**
+ * Locale-specific day/month labels and clock convention. pt-PT uses the
+ * 24h clock (not 12h AM/PM) and "day month" ordering (not "month day") —
+ * everything else in this module stays UTC-as-wall-time regardless of
+ * `locale` (see module header); `locale` only ever changes how a value is
+ * *displayed*, never how it's constructed/read.
+ */
+const DAY_LABELS: Record<Locale, readonly string[]> = {
+  en: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+  "pt-PT": ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"],
+};
+const WEEKDAY_LABELS: Record<Locale, readonly string[]> = {
+  en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "pt-PT": ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
+};
+const MONTH_LABELS: Record<Locale, readonly string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "pt-PT": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+};
 
 /** Monday 00:00 (UTC wall time) of the week containing `date`. */
 export function mondayOfUTC(date: Date): Date {
@@ -64,6 +79,21 @@ export function isoDateToUTC(iso: string): Date {
 
 export function addDaysUTC(date: Date, days: number): Date {
   return new Date(date.getTime() + days * MS_PER_DAY);
+}
+
+/** Whole days between two UTC-midnight dates (b − a), signed. */
+export function daysBetweenUTC(a: Date, b: Date): number {
+  return Math.round((b.getTime() - a.getTime()) / MS_PER_DAY);
+}
+
+/**
+ * True when `a` and `b` fall on the same calendar day (wall time). With
+ * `ignoreYear`, compares month/day only — for annually-recurring holidays
+ * whose year doesn't matter.
+ */
+export function isSameCalendarDayUTC(a: Date, b: Date, options?: { ignoreYear?: boolean }): boolean {
+  if (a.getUTCMonth() !== b.getUTCMonth() || a.getUTCDate() !== b.getUTCDate()) return false;
+  return options?.ignoreYear === true || a.getUTCFullYear() === b.getUTCFullYear();
 }
 
 /**
@@ -108,36 +138,103 @@ export function minutesIntoDay(date: Date): number {
   return date.getUTCHours() * 60 + date.getUTCMinutes();
 }
 
+/** Inclusive start block (0–47) at which `date` falls within its day. */
+export function startBlockOf(date: Date): number {
+  return Math.floor(minutesIntoDay(date) / BLOCK_MINUTES);
+}
+
+/**
+ * Exclusive end block (1–48) of a shift ending at `end` whose start lies on
+ * day `startDay`. A shift ending exactly at midnight, or spilling into the
+ * next day, clamps to 48 — matching the block math the engine validator uses.
+ */
+export function endBlockOf(weekStart: Date, end: Date, startDay: number): number {
+  const endMinutes = minutesIntoDay(end);
+  if (endMinutes === 0 || dayIndexOf(weekStart, end) > startDay) return BLOCKS_PER_DAY;
+  return Math.ceil(endMinutes / BLOCK_MINUTES);
+}
+
 /** Duration between two instants, in (possibly fractional) hours. */
 export function durationHours(start: Date, end: Date): number {
   return (end.getTime() - start.getTime()) / MS_PER_HOUR;
 }
 
-/** "6:00 AM", "12:30 PM" — 12-hour wall-time clock. */
-export function formatTime12h(date: Date): string {
+/** "6:00 AM", "12:30 PM" (en) — "18:00" (pt-PT, 24h clock). */
+export function formatTime12h(date: Date, locale: Locale = "en"): string {
   const hours24 = date.getUTCHours();
   const minutes = date.getUTCMinutes();
+  if (locale === "pt-PT") {
+    return `${String(hours24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  }
   const period = hours24 < 12 ? "AM" : "PM";
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
   return `${hours12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
-/** "6:00 AM - 2:00 PM" — matches the shift-card format from the prototype. */
-export function formatShiftRange(start: Date, end: Date): string {
-  return `${formatTime12h(start)} - ${formatTime12h(end)}`;
+/** "6:00 AM - 2:00 PM" (en) / "18:00 - 22:00" (pt-PT). */
+export function formatShiftRange(start: Date, end: Date, locale: Locale = "en"): string {
+  return `${formatTime12h(start, locale)} - ${formatTime12h(end, locale)}`;
 }
 
-/** "Jul 6 - Jul 12" — toolbar label for the visible week. */
-export function formatWeekLabel(weekStart: Date): string {
+/**
+ * "6:00 AM" from minutes-past-midnight (0–1440). The Date-free counterpart of
+ * `formatTime12h`, for client-side previews (the manual shift editor) where
+ * only a minute offset is in hand. Kept byte-for-byte equal to `formatTime12h`
+ * so an optimistic card matches the server-rendered one.
+ */
+export function formatMinutes12h(minutes: number, locale: Locale = "en"): string {
+  const hours24 = Math.floor(minutes / 60) % 24;
+  const mins = minutes % 60;
+  if (locale === "pt-PT") {
+    return `${String(hours24).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+  }
+  const period = hours24 < 12 ? "AM" : "PM";
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${hours12}:${String(mins).padStart(2, "0")} ${period}`;
+}
+
+/** "7:00 AM - 3:00 PM" from start/end minutes-past-midnight. */
+export function formatMinutesRange(
+  startMinutes: number,
+  endMinutes: number,
+  locale: Locale = "en",
+): string {
+  return `${formatMinutes12h(startMinutes, locale)} - ${formatMinutes12h(endMinutes, locale)}`;
+}
+
+/** minutes-past-midnight → "HH:mm", the value shape an <input type="time"> wants. */
+export function minutesToHHmm(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** "Mon, Jul 6" (en) / "Seg, 6 Jul" (pt-PT) — weekday + date, for notification emails. */
+export function formatDayDate(date: Date, locale: Locale = "en"): string {
+  const weekday = WEEKDAY_LABELS[locale][(date.getUTCDay() + 6) % 7];
+  const month = MONTH_LABELS[locale][date.getUTCMonth()];
+  const day = date.getUTCDate();
+  return locale === "pt-PT" ? `${weekday}, ${day} ${month}` : `${weekday}, ${month} ${day}`;
+}
+
+/** "Jul 6 - Jul 12" (en) / "6 Jul - 12 Jul" (pt-PT) — toolbar label for the visible week. */
+export function formatWeekLabel(weekStart: Date, locale: Locale = "en"): string {
   const weekEnd = addDaysUTC(weekStart, DAYS_PER_WEEK - 1);
-  const startLabel = `${MONTH_LABELS[weekStart.getUTCMonth()]} ${weekStart.getUTCDate()}`;
-  const endLabel = `${MONTH_LABELS[weekEnd.getUTCMonth()]} ${weekEnd.getUTCDate()}`;
-  return `${startLabel} - ${endLabel}`;
+  const label = (date: Date) => {
+    const month = MONTH_LABELS[locale][date.getUTCMonth()];
+    const day = date.getUTCDate();
+    return locale === "pt-PT" ? `${day} ${month}` : `${month} ${day}`;
+  };
+  return `${label(weekStart)} - ${label(weekEnd)}`;
 }
 
 /** The seven column headers for the schedule grid. */
-export function buildScheduleDays(weekStart: Date, todayIso: string): ScheduleDay[] {
-  return DAY_LABELS.map((label, index) => {
+export function buildScheduleDays(
+  weekStart: Date,
+  todayIso: string,
+  locale: Locale = "en",
+): ScheduleDay[] {
+  return DAY_LABELS[locale].map((label, index) => {
     const day = addDaysUTC(weekStart, index);
     return {
       label: `${label} ${day.getUTCDate()}`,

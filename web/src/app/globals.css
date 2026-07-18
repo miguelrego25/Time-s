@@ -78,6 +78,17 @@
   --spacing-margin: 24px;
   --spacing-container-max: 1280px;
 
+  /* Named max-widths (max-w-sm, max-w-xl, …). The named spacing tokens above
+     shadow Tailwind's --container-* scale: max-w-* resolves
+     --max-width → --spacing → --container, so without these, max-w-sm would
+     compute to 8px (--spacing-sm) and its text collapses to one word per
+     line. Values mirror Tailwind's default container scale. */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+
   /* Font families — all roles use Inter (loaded via next/font in layout.tsx) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), sans-serif;

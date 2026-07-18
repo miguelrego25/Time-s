@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/ui/Avatar";
+import { getT } from "@/lib/i18n/server";
 import type { AccentColor, Employee } from "@/lib/types";
 
 interface EmployeeRowProps {
@@ -11,7 +12,8 @@ const accentBarClasses: Record<AccentColor, string> = {
   tertiary: "bg-tertiary",
 };
 
-export function EmployeeRow({ employee, accent }: EmployeeRowProps) {
+export async function EmployeeRow({ employee, accent }: EmployeeRowProps) {
+  const { dict } = await getT();
   const isOvertime = employee.assignedHours > employee.contractedHours;
   const percent = Math.min(
     (employee.assignedHours / employee.contractedHours) * 100,
@@ -35,7 +37,7 @@ export function EmployeeRow({ employee, accent }: EmployeeRowProps) {
         <span
           className={`font-label-sm text-label-sm ${isOvertime ? "text-error" : "text-on-surface"}`}
         >
-          {employee.assignedHours}/{employee.contractedHours}h
+          {dict.schedule.hoursSummary(employee.assignedHours, employee.contractedHours)}
         </span>
         <div className="w-12 h-1.5 bg-surface-variant rounded-full mt-1 overflow-hidden">
           <div

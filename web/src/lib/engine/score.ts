@@ -10,6 +10,27 @@
 import { RANK_WEIGHTS, type EngineWeights } from "@/lib/engine/config";
 import type { EngineEmployee, ScoreBreakdown } from "@/lib/engine/types";
 
+/**
+ * Bank balance expressed as a share of one contracted week, clamped to
+ * [-1, 1] so one outlier employee can't swamp the term — a soft nudge, not a
+ * hard rule (see EngineWeights.HOURS_BANK_BALANCE).
+ */
+function hoursBankRatio(employee: EngineEmployee): number {
+  const ratio = employee.hoursBankBalance / employee.weeklyContractHours;
+  return Math.min(1, Math.max(-1, ratio));
+}
+
+/**
+ * Score contribution for the hours-bank signal: negative for someone who
+ * already has surplus banked (discourage piling on more), positive for
+ * someone who owes hours (encourage giving them the work instead). Shared by
+ * the Pass A scorer below and the Pass B fill-to-contract sort in assign.ts,
+ * so both passes pull in the same direction.
+ */
+export function hoursBankAdjustment(employee: EngineEmployee, weights: EngineWeights): number {
+  return -hoursBankRatio(employee) * weights.HOURS_BANK_BALANCE;
+}
+
 export interface CandidateContext {
   employee: EngineEmployee;
   kind: "extend" | "open";
@@ -59,6 +80,8 @@ export function scoreCandidate(
   const excessMinutes = Math.max(0, ctx.weekMinutes + addedMinutes - contractMinutes);
   const overtime = -(excessMinutes / 60) * weights.OVERTIME_PENALTY;
 
+  const hoursBankBalance = hoursBankAdjustment(employee, weights);
+
   const breakdown: ScoreBreakdown = {
     contractDeficit,
     continuity,
@@ -66,6 +89,7 @@ export function scoreCandidate(
     rank1Anchor,
     capacityOvershoot,
     overtime,
+    hoursBankBalance,
   };
   const score = Object.values(breakdown).reduce((sum, value) => sum + value, 0);
   return { score, breakdown };

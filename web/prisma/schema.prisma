@@ -24,10 +24,15 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 /// PRD §3 — Administrador Geral, Gestor de Loja, Funcionário.
+/// HR — user decision 2026-07-16: novo role de Recursos Humanos, âmbito
+/// global (como ADMIN, sem homeStoreId) — primeira responsabilidade é o
+/// onboarding (criação de novos utilizadores); só pode atribuir EMPLOYEE ou
+/// MANAGER (nunca ADMIN/HR — isso fica reservado a ADMIN, ver lib/authz.ts).
 enum UserRole {
   ADMIN
   MANAGER
   EMPLOYEE
+  HR
 }
 
 /// PRD §6.1 — RANK_1 (senior, weight 1.0, autonomous);
@@ -57,6 +62,15 @@ enum ScheduleStatus {
   PUBLISHED
 }
 
+/// User decision 2026-07-16 — vacation request approval workflow, separate
+/// from AvailabilityConstraint (see VacationRequest below). A request starts
+/// PENDING; the store manager (or an ADMIN) resolves it to APPROVED/REJECTED.
+enum VacationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 // ---------------------------------------------------------------------------
 // Models
 // ---------------------------------------------------------------------------
@@ -82,6 +96,10 @@ model Store {
   peakTrafficRatio  Float @default(1.5)
   /// Minimum duration of an engine-generated shift, in minutes.
   minShiftMinutes   Int   @default(240)
+  /// Coastal Heuristics — nudge staffing from next week's weather forecast
+  /// (see lib/weather/). Off by default: only meaningful for weather-sensitive
+  /// stores, not every location.
+  weatherAdjustmentEnabled Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -93,6 +111,11 @@ model Store {
   schedules       Schedule[]
   shifts          Shift[]
   trafficPatterns TrafficPattern[]
+  /// Extra holidays specific to this store (municipal, etc.) — see Holiday.
+  holidays        Holiday[]
+  /// Vacation requests routed here for approval (denormalized from the
+  /// requester's homeStoreId at submission time) — see VacationRequest.
+  vacationRequests VacationRequest[]
 }
 
 /// PRD §5 — user/employee with Rank, role and contract parameters.
@@ -100,6 +123,9 @@ model User {
   id           String       @id @default(cuid())
   name         String
   email        String       @unique
+  /// Clerk user id (`user_...`). Null until this pre-provisioned employee
+  /// record is linked to a BaaS identity on first sign-in (matched by email).
+  clerkId      String?      @unique
   role         UserRole     @default(EMPLOYEE)
   rank         Rank         @default(RANK_2)
   contractType ContractType @default(FULL_TIME)
@@ -107,6 +133,16 @@ model User {
   weeklyContractHours Int
   /// Hard cap of working hours in a single day (engine constraint).
   maxDailyHours       Int    @default(8)
+  /// Display language preference ("en" | "pt-PT"). A cookie is the per-device
+  /// source of truth for an unauthenticated/first visit; this persists the
+  /// choice across devices once the user is signed in (see lib/i18n/).
+  locale    String   @default("pt-PT")
+  /// Annual paid-vacation-day allowance, HR/Admin-configurable per employee
+  /// (user decision 2026-07-16). Defaults to 22 — Portugal's statutory
+  /// minimum of paid working days per year — adjustable per person (e.g.
+  /// seniority bonuses). Purely a quota for the vacation-balance display; it
+  /// does not gate whether a request can be submitted.
+  vacationDaysPerYear Int @default(22)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -116,6 +152,10 @@ model User {
 
   availabilityConstraints AvailabilityConstraint[]
   shifts                  Shift[]
+  /// Vacation requests this user submitted (self-service).
+  vacationRequests VacationRequest[] @relation("VacationRequester")
+  /// Vacation requests this user (a manager/admin) reviewed.
+  vacationReviews  VacationRequest[] @relation("VacationReviewer")
 
   @@index([homeStoreId])
 }
@@ -152,6 +192,35 @@ model TrafficPattern {
   storeId String
 
   @@index([storeId, isActive])
+}
+
+/// User decision 2026-07-14 — calendar dates that must raise staffing needs
+/// like a weekend day. The engine has no hardcoded "weekend" rule (peak
+/// detection is entirely driven by each day's own TrafficPattern data, see
+/// PROJECT_ENGINE.md §2); a Holiday makes generateSchedule reuse the store's
+/// Saturday traffic curve for that calendar date instead of the actual
+/// weekday's curve (see lib/holidays.ts). Not a DB constraint on the engine —
+/// same "business rule lives in the app layer" pattern as the rest of §6.
+model Holiday {
+  id   String   @id @default(cuid())
+  /// Calendar date (date-only; UTC midnight per @db.Date).
+  date DateTime @db.Date
+  name String
+  /// If true, this month/day repeats every year (e.g. Christmas); movable
+  /// holidays (Easter, Carnaval) have no fixed month/day and are re-entered
+  /// manually each year instead.
+  recurring Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  /// Null = national/global holiday, applies to every store.
+  /// Non-null = extra holiday specific to one store (e.g. a municipal one).
+  store   Store?  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String?
+
+  /// Not a @@unique: storeId is nullable and Postgres does not collide NULLs
+  /// in a unique index (see the Shift note above) — duplicate prevention for
+  /// global holidays is done in the Server Action instead.
+  @@index([storeId, date])
 }
 
 /// PRD §5 — weekly schedule aggregate per store, with Draft/Published state.
@@ -200,4 +269,45 @@ model Shift {
   @@unique([userId, startsAt, endsAt])
   @@index([storeId, startsAt])
   @@index([scheduleId])
+}
+
+/// User decision 2026-07-16 — vacation request approval workflow. Separate
+/// from AvailabilityConstraint (which stays immediate/unapproved for the
+/// other absence types — sick leave, appointments, etc.): a vacation request
+/// starts PENDING and must be resolved by the store manager (or an ADMIN)
+/// before it takes effect. Once APPROVED, the request is read as a blocking
+/// constraint by the same "unavailable" mechanism as AvailabilityConstraint
+/// (app/actions.ts::generateSchedule, lib/schedule-data.ts) — assembled by
+/// the caller via lib/vacation-data.ts, never inside lib/engine/ itself.
+model VacationRequest {
+  id     String                @id @default(cuid())
+  /// Whole-day range, same "UTC as wall time" convention as
+  /// AvailabilityConstraint: [startsAt 00:00, endsAt 00:00) so a single day
+  /// off is [day 00:00, day+1 00:00).
+  startsAt DateTime
+  endsAt   DateTime
+  status   VacationRequestStatus @default(PENDING)
+  /// Employee's optional note when requesting.
+  reason     String?
+  /// Reviewer's optional note when approving/rejecting.
+  reviewNote String?
+  reviewedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user   User   @relation("VacationRequester", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  /// The store whose manager approves this request — denormalized from
+  /// User.homeStoreId at submission time (same pattern as Shift.storeId):
+  /// keeps the approval query a single indexed lookup and immune to the
+  /// requester's home store changing later.
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  storeId String
+
+  reviewedBy   User?   @relation("VacationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedById String?
+
+  @@index([storeId, status])
+  @@index([userId, startsAt])
 }
