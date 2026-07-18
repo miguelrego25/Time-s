@@ -155,6 +155,15 @@ contention on Windows) — stop the dev server before building.
 - This Next.js version has other breaking changes vs. most models' training data.
   Docs are vendored at `web/node_modules/next/dist/docs/` — consult them before writing
   Server Action or caching code.
+- **Windows: keep the project root path short.** Turbopack writes generated files under
+  `web/.next/dev/server/chunks/...` with long auto-generated names; combined with a deep
+  project root this can exceed Windows' 260-char `MAX_PATH`, crashing `next dev` right
+  after "Ready" with `TurbopackInternalError: path length ... exceeds max length of
+  filesystem` (distinct from the stale-`.next` gotcha above — deleting `.next` doesn't
+  fix this one). A zip extracted via "Extract All" can double-nest if the zip's own
+  top-level folder shares the extraction target's name — check for that first. Fix:
+  shorten the root path (remove redundant nesting, or move the project closer to the
+  drive root) so the total path stays well under 260 chars.
 
 ## 8. Deploying (production)
 
